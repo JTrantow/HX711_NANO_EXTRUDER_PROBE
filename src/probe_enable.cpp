@@ -9,6 +9,26 @@
 
 extern RunningStat rs;  /* Running statistics class. */
 
+bool test_probe_enable(void) {
+  Serial.println("test_probe_enable()\n");
+
+  if (false == probe_enable(!PROBE_TARE_STATE)) {
+    if (true == probe_enable(PROBE_TARE_STATE)) {
+      if (false == probe_enable(!PROBE_TARE_STATE)) {
+        return (true);
+      }else {
+         Serial.println("test_probe_enable should be false when TARE signal goes away.\n");
+      }
+    }else{
+      Serial.println("test_probe_enable did NOT catch TARE signal. \n");
+    }
+  }else{
+    Serial.println("test_probe_enable did NOT wait for initial PROBE_TARE_STATE.\n");
+  }
+  return(false);
+}
+
+
 /*!
   \brief Control the HX711 and/or statistics when probe enable/tare signal is received.
 
@@ -22,9 +42,8 @@ bool probe_enable(bool pin_state)
 {
   static bool probe_enabled = false;  
   static unsigned long tic;
-  bool probe_started = false;
 
-  if (LOW != pin_state)
+  if (PROBE_TARE_STATE == pin_state)
   {  
     if (!probe_enabled)
     { /*
@@ -54,7 +73,7 @@ bool probe_enable(bool pin_state)
           PROBE_ENABLE_DISABLE can be used to power_up/power_down.
           PROBE_TARE has some delay options but signal goes away when delays are done. (can't be used to power_down()).
         */
-        rs.Clear(); // Reset statistics at beginning of probe deploy
+        rs.Clear(); // Reset statistics once at the beginning of the probe tare.
         Serial.println("Probe TARE start. Clear statistics.");
       #else
         Serial.println("New strategy???");

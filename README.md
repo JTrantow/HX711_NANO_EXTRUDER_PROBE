@@ -1,11 +1,10 @@
 # HX711_NANO_EXTRUDER_PROBE
 Code for 3d printer nozzle probe using strain gauge running on Arduino Nano.
 
-
 Inspired by:
 https://www.youtube.com/watch?v=r3Bz-Iza5p8 Fix Your First Layer! The $10 Z-Probe for Perfect 3D Prints
 
-https://github.com/sylim5442/Strain-Gauge-Leveling-Probe (3 years ago)
+https://github.com/sylim5442/Strain-Gauge-Leveling-Probe
 
 https://github.com/kasom/LoadCellZProbe Code and setup for an under-bed three load cell Z-probe, which uses an STM32 board to manage multiple HX711 inputs.
 
@@ -17,7 +16,6 @@ HX711 libraries
 https://github.com/adafruit/Adafruit_HX711 Doesn't seem fully featured? 
 https://github.com/bogde/HX711 Hasn't been updated in a while. Includes power_down()/power_up()
 https://github.com/RobTillaart/HX711 goes into detail on various HX711 modes and settings. Looks like improvement over bogde.
-
 
 Probe is setup using NOZZLE_AS_PROBE option with TARE.
 

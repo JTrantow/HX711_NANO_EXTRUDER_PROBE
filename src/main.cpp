@@ -10,8 +10,9 @@
 // Define the pins for the HX711 communication connection (to Nano)
 const uint8_t HX711_SCK_PIN  = 3;  //!< Output pin connected to HX711, initialized by Adafruit_HX711 class.
 const uint8_t HX711_DATA_PIN = 2; //!< Input pin connected to HX711, initialized by Adafruit_HX711 class.
-const uint8_t PROBE_TRIGGERED_PIN = LED_BUILTIN; //!< Output pin that indicates when probe has touched the bed. Use LED pin for visual.
-const uint8_t PROBE_TARE_PIN = 21; //!< Input pin in case you only want to trigger when enabled. 
+const uint8_t PROBE_TRIGGERED_PIN = 13; //!< Output pin that indicates when probe has touched the bed. Use LED_BUILTIN pin for visual confirmation.
+
+const uint8_t PROBE_TARE_PIN = 14; //!< Input pin in case you only want to trigger when enabled. LED_BUILTIN
 
 Adafruit_HX711 hx711(HX711_DATA_PIN, HX711_SCK_PIN); //!< Using the Adafruit library class.
 
@@ -52,8 +53,8 @@ void setup(){
     Initialize pin Modes and initial states.
   */
   pinMode(PROBE_TRIGGERED_PIN, OUTPUT);
-  pinMode(PROBE_TARE_PIN, INPUT);
-
+  pinMode(PROBE_TARE_PIN, INPUT_PULLUP);
+  
   digitalWrite(PROBE_TRIGGERED_PIN, LOW);   
   /*
     Initialize the HX711 class.
@@ -135,16 +136,18 @@ void loop() {
         rs.Push(sample);
     
         /*
-          Check for not reaching trigger within 5 seconds of probe start.
+          Check for not reaching trigger within X seconds of probe start.
         */
         if ((10*SPS) < rs.NumDataValues()) 
         {
           Serial.println("No trigger signal level within 10 seconds. Abort.");
           probe_started = false;
+          rs.Clear();
         }
         
-          // Occasionally(5 seconds) report statistics.
-        if (0 == (rs.NumDataValues() % (10*5)) ) {
+        // Occasionally report statistics.
+        if (0 == (rs.NumDataValues() % (5*SPS)) ) {
+          Serial.print("wait for trigger \t");
           display_statistics();
         }
       }
